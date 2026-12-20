@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEFL iBT 2026 — Practice Hub</title>
+<style>
+  :root {
+    --blue: #1e3a8a;
+    --blue-light: #2563eb;
+    --accent: #e8f0fe;
+    --gold: #f59e0b;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --text: #1f2937;
+    --text-sec: #6b7280;
+    --border: #e5e7eb;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--blue) 0%, #1e40af 100%);
+    color: white;
+    padding: 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.05) 0%, transparent 50%);
+  }
+
+  .header-content {
+    position: relative;
+    padding: 48px 24px 40px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+
+  header p {
+    font-size: 16px;
+    opacity: 0.85;
+    line-height: 1.5;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* Container */
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 32px 20px 48px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-sec);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  /* Section Cards */
+  .section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .section-card {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 32px 28px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--blue-light);
+  }
+
+  .section-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+  }
+
+  .section-card.speaking::after { background: linear-gradient(90deg, #2563eb, #7c3aed); }
+  .section-card.writing::after { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+  .section-card.reading::after { background: linear-gradient(90deg, #059669, #0891b2); }
+  .section-card.listening::after { background: linear-gradient(90deg, #1e40af, #7c3aed); }
+
+  .section-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+
+  .section-card.speaking .section-icon { background: #ede9fe; }
+  .section-card.writing .section-icon { background: #fef3c7; }
+  .section-card.reading .section-icon { background: #d1fae5; }
+  .section-card.listening .section-icon { background: #dbeafe; }
+
+  .section-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+
+  .section-card .desc {
+    font-size: 14px;
+    color: var(--text-sec);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .section-card .meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bg);
+    color: var(--text-sec);
+  }
+
+  .tag svg { width: 14px; height: 14px; }
+
+  .section-card .arrow {
+    position: absolute;
+    bottom: 28px;
+    right: 28px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .section-card:hover .arrow {
+    background: var(--blue-light);
+    color: white;
+  }
+
+  .arrow svg { width: 16px; height: 16px; }
+
+  /* Info cards */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .info-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  .info-card .num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--blue-light);
+    margin-bottom: 4px;
+  }
+
+  .info-card .label {
+    font-size: 12px;
+    color: var(--text-sec);
+    font-weight: 500;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-sec);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+
+  .footer a { color: var(--blue-light); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* Coming soon badge */
+  .coming-soon {
+    display: inline-block;
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #92400e;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .section-grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: repeat(2, 1fr); }
+    header h1 { font-size: 24px; }
+    .header-content { padding: 32px 20px 28px; }
+    .section-card { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+    <div class="header-badge">2026 New Format</div>
+    <h1>TOEFL iBT Practice Hub</h1>
+    <p>Master the new TOEFL iBT 2026 format with interactive, browser-based practice tools. No sign-up required.</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="section-title">Practice Sections</div>
+
+  <div class="section-grid">
+
+    <!-- Listen & Repeat -->
+    <a href="listen-and-repeat.html" class="section-card speaking">
+      <div class="section-icon">🎧</div>
+      <h2>Listen & Repeat</h2>
+      <p class="desc">Hear a sentence, then repeat it exactly. Scored on accuracy, pronunciation, and fluency — just like the real exam.</p>
+      <div class="meta">
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          Speaking
+        </span>
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+          36 Scenarios
+        </span>
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          8-12s per sentence
+        </span>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    <!-- Listen & Answer Questions -->
+    <a href="listen-and-answer.html" class="section-card listening">
+      <div class="section-icon">🎙️</div>
+      <h2>Listen &amp; Answer</h2>
+      <p class="desc">Hear an academic lecture or campus conversation, then answer 5 comprehension questions. New TOEFL iBT 2026 listening task.</p>
+      <div class="meta">
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          Listening
+        </span>
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+          10 Passages
+        </span>
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          5 Qs each
+        </span>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    <!-- Complete the Words -->
+    <a href="complete-the-words.html" class="section-card reading">
+      <div class="section-icon">📖</div>
+      <h2>Complete the Words</h2>
+      <p class="desc">Read an academic paragraph and fill in missing word endings. Tests vocabulary, grammar, spelling, and contextual reading skills.</p>
+      <div class="meta">
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Reading
+        </span>
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+          270 Passages
+        </span>
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          1-min per passage
+        </span>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    <!-- Build a Sentence -->
+    <a href="build-a-sentence.html" class="section-card writing">
+      <div class="section-icon">✍️</div>
+      <h2>Build a Sentence</h2>
+      <p class="desc">Drag jumbled words into the correct order to form grammatically correct responses. Timed 6-minute sessions.</p>
+      <div class="meta">
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          Writing
+        </span>
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+          426 Questions
+        </span>
+        <span class="tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          6-min timer
+        </span>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    <!-- Added -->
+    <a href="writing-tasks.html#email" class="section-card writing">
+      <div class="section-icon">📧</div>
+      <h2>Write an Email</h2>
+      <p class="desc">Read a situation and write an email that covers three points. Timed, with a word count and a button to copy your answer for AI feedback.</p>
+      <div class="meta">
+        <span class="tag">Writing</span>
+        <span class="tag">16 Tasks</span>
+        <span class="tag">7-min timer</span>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    <a href="writing-tasks.html#discussion" class="section-card writing">
+      <div class="section-icon">💬</div>
+      <h2>Academic Discussion</h2>
+      <p class="desc">Read a professor's question and two student posts, then write your own opinion post of 100+ words.</p>
+      <div class="meta">
+        <span class="tag">Writing</span>
+        <span class="tag">15 Tasks</span>
+        <span class="tag">10-min timer</span>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+    <a href="take-an-interview.html" class="section-card speaking">
+      <div class="section-icon">🎤</div>
+      <h2>Take an Interview</h2>
+      <p class="desc">Hear 4 questions on one topic and answer each for 45 seconds with no preparation time. Listen back to your recordings.</p>
+      <div class="meta">
+        <span class="tag">Speaking</span>
+        <span class="tag">14 Interviews</span>
+        <span class="tag">45s per answer</span>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="section-title">At a Glance</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="num">252</div>
+      <div class="label">Listen &amp; Repeat Sentences</div>
+    </div>
+    <div class="info-card">
+      <div class="num">10</div>
+      <div class="label">Listen &amp; Answer Passages</div>
+    </div>
+    <div class="info-card">
+      <div class="num">270</div>
+      <div class="label">Complete the Words Passages</div>
+    </div>
+    <div class="info-card">
+      <div class="num">426</div>
+      <div class="label">Build a Sentence Questions</div>
+    </div>
+  </div>
+
+  <div class="section-title">How It Works</div>
+
+  <div style="background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:28px;margin-bottom:24px">
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start">
+
+      <div style="width:36px;height:36px;border-radius:50%;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7c3aed;font-size:14px;flex-shrink:0">1</div>
+      <div>
+        <h3 style="font-size:15px;margin-bottom:4px">Choose a Section</h3>
+        <p style="font-size:13px;color:var(--text-sec);line-height:1.5">Pick <strong>Listen &amp; Repeat</strong> for speaking, <strong>Listen &amp; Answer</strong> for listening comprehension, <strong>Complete the Words</strong> for reading/vocabulary, or <strong>Build a Sentence</strong> for writing/grammar.</p>
+      </div>
+
+      <div style="width:36px;height:36px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-weight:700;color:#2563eb;font-size:14px;flex-shrink:0">2</div>
+      <div>
+        <h3 style="font-size:15px;margin-bottom:4px">Practice Under Exam Conditions</h3>
+        <p style="font-size:13px;color:var(--text-sec);line-height:1.5">All sections use <strong>timed formats</strong> matching the real TOEFL iBT 2026. No prep time for Listen & Repeat, 1-minute per passage for Complete the Words, 6-minute cap for Build a Sentence.</p>
+      </div>
+
+      <div style="width:36px;height:36px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-weight:700;color:#059669;font-size:14px;flex-shrink:0">3</div>
+      <div>
+        <h3 style="font-size:15px;margin-bottom:4px">Review Your Report</h3>
+        <p style="font-size:13px;color:var(--text-sec);line-height:1.5">Get detailed scoring and feedback after each session — accuracy breakdowns, word-level diffs, and personalized improvement tips.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    Built for the <strong>TOEFL iBT 2026</strong> new format (effective January 21, 2026).
+    <br>No data is sent to any server — everything runs locally in your browser.
+  </div>
+
+</div>
+
+</body>
+</html>

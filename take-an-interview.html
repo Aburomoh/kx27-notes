@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEFL iBT 2026 — Take an Interview</title>
+<style>
+  :root { --blue:#1e3a8a; --blue-light:#2563eb; --bg:#f3f4f6; --card:#fff; --text:#1f2937; --text-sec:#6b7280; --border:#e5e7eb; --red:#dc2626; --green:#059669; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  header { background:linear-gradient(135deg,var(--blue),#1e40af); color:#fff; padding:18px 24px; display:flex; align-items:center; gap:16px; }
+  header a { color:#fff; text-decoration:none; font-size:14px; opacity:.85; }
+  header h1 { font-size:20px; flex:1; }
+  main { max-width:820px; margin:0 auto; padding:24px 20px 60px; }
+  .card { background:var(--card); border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.1); padding:24px; margin-bottom:20px; }
+  h2 { font-size:18px; margin-bottom:10px; }
+  p, li { line-height:1.6; font-size:15px; }
+  ul { padding-left:22px; margin:8px 0; }
+  .muted { color:var(--text-sec); font-size:13px; }
+  .note { background:#fef3c7; color:#92400e; padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:16px; }
+  .warn { background:#fee2e2; color:#991b1b; padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:16px; }
+  button.btn { padding:10px 20px; border:none; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; background:var(--blue-light); color:#fff; }
+  button.btn.sec { background:var(--bg); color:var(--text); border:1px solid var(--border); }
+  .hidden { display:none; }
+  .stage { text-align:center; padding:20px 0; }
+  .status { font-size:16px; font-weight:600; margin-bottom:14px; }
+  .status.rec { color:var(--red); }
+  .big { font-size:56px; font-weight:700; font-variant-numeric:tabular-nums; margin:8px 0; }
+  .bar { height:10px; background:var(--border); border-radius:6px; overflow:hidden; margin:14px auto; max-width:420px; }
+  .bar div { height:100%; width:0; background:var(--red); transition:width 1s linear; }
+  .qtext { font-size:17px; margin:14px 0; min-height:50px; }
+  .res { border-top:1px solid var(--border); padding:14px 0; }
+  .res audio { width:100%; margin:8px 0; }
+  .res .tr { background:#f9fafb; padding:10px; border-radius:8px; font-size:14px; }
+  label { font-size:14px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">&larr; Hub</a>
+  <h1>Take an Interview</h1>
+</header>
+<main>
+  <div class="note">In the 2026 test, an interviewer asks 4 questions on one topic. There is no preparation time. This page gives 45 seconds per answer. It does not score you: listen to your recordings and use "Copy for AI feedback".</div>
+  <div class="warn hidden" id="micWarn"></div>
+
+  <div class="card" id="startCard">
+    <h2>How it works</h2>
+    <ul>
+      <li>You hear a question (computer voice). Recording starts right after it, with a beep.</li>
+      <li>Speak for the full 45 seconds: answer, give a reason, then an example.</li>
+      <li>After 4 questions, listen to your answers and read the transcript.</li>
+    </ul>
+    <p style="margin-top:10px"><label><input type="checkbox" id="showText"> Show the question text (easier; the real test is listening only)</label></p>
+    <div class="row">
+      <span class="muted" id="progressInfo"></span>
+      <button class="btn" onclick="startSet()">Start an interview</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="runCard">
+    <p class="muted" id="topicLine"></p>
+    <div class="stage">
+      <div class="status" id="status"></div>
+      <div class="qtext" id="qtext"></div>
+      <div class="big" id="clock">45</div>
+      <div class="bar"><div id="barFill"></div></div>
+      <button class="btn sec" onclick="quit()">Stop interview</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <h2>Your answers</h2>
+    <p class="muted">Check each answer: Did you start at once? Did you speak until the end? Did you give a reason and an example? The transcript is made by the browser and can contain mistakes.</p>
+    <div id="results"></div>
+    <div class="row">
+      <button class="btn sec" id="copyBtn" onclick="copyForAI()">Copy for AI feedback</button>
+      <button class="btn" onclick="startSet()">Next interview</button>
+    </div>
+  </div>
+</main>
+
+<script>
+// ---------- Interview sets (original practice content, not ETS items) ----------
+// Each set moves from a simple personal question to opinion and prediction, as in the test.
+const SETS = [
+  { topic:"Study habits", qs:["Where do you usually study, and why do you like that place?","Describe a time when you had to study for a difficult exam. What did you do?","Some students study alone, and others study in groups. Which is more effective, in your opinion?","How do you think technology will change the way students study in the next ten years?"] },
+  { topic:"Health and exercise", qs:["What do you do to stay healthy?","Tell me about a sport or activity you enjoyed when you were younger.","Do you think universities should require students to take a physical education class? Why or why not?","How could cities encourage people to be more active?"] },
+  { topic:"Your field of study", qs:["What subject did you study at university, and why did you choose it?","Describe a project or laboratory experience that you learned a lot from.","What is the most important skill for a person working in your field?","How do you think your field will change in the future?"] },
+  { topic:"Living in a city", qs:["Describe the city or town where you live now.","What do you like most about living there?","Is it better for students to live on campus or off campus? Explain your view.","What is one change that would make your city a better place to live?"] },
+  { topic:"Reading and news", qs:["What kind of things do you like to read?","Tell me about a book or article that you remember well.","Do you think people read less today than in the past? Why?","Should schools teach children how to check whether news is true? Explain."] },
+  { topic:"Work experience", qs:["Describe a job or training position you have had.","What was the most difficult part of that work?","Is it better to work in a team or to work alone? Why?","What should a company do to keep its employees happy?"] },
+  { topic:"Technology in daily life", qs:["Which piece of technology do you use most every day?","Describe a time when technology helped you solve a problem.","Do you think people depend too much on their phones? Explain.","How might artificial intelligence change healthcare in the future?"] },
+  { topic:"Travel", qs:["Tell me about a place you have visited and enjoyed.","What do you usually do to prepare for a trip?","Is it better to travel alone or with other people? Why?","How does living in another country change a person?"] },
+  { topic:"Research", qs:["Have you ever taken part in research or an experiment? Describe it.","What did you find most interesting about it?","Why is it important to keep careful records in a laboratory?","Should scientists always share their results with the public? Why or why not?"] },
+  { topic:"Food and cooking", qs:["What is a meal that you like to cook or eat?","Describe a traditional dish from your country.","Do you think universities should provide healthier food on campus? Why?","How could people be encouraged to waste less food?"] },
+  { topic:"Learning languages", qs:["How did you learn English?","What is the hardest part of learning a new language for you?","Is it better to learn a language in a classroom or by living in the country? Explain.","Do you think translation tools will make language learning unnecessary? Why or why not?"] },
+  { topic:"Free time", qs:["What do you like to do in your free time?","Describe a hobby you would like to start.","Do students today have enough free time? Explain your opinion.","How can a busy person balance work and rest?"] },
+  { topic:"Medicine and society", qs:["When did you last visit a pharmacy, and what for?","Describe a time when you explained something difficult to another person.","Should people be able to buy antibiotics without a prescription? Why or why not?","What can be done to help people take their medicines correctly?"] },
+  { topic:"Future plans", qs:["What are you planning to do next year?","Why do you want to continue your studies?","What qualities make someone a good graduate student?","Where do you see yourself in ten years?"] }
+];
+
+const ANSWER_SECS = 45, SEEN_KEY = "toefl_interview_seen";
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let stream = null, set = null, qi = 0, answers = [], tick = null, rec = null, sr = null, runId = 0;
+
+function seen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; } }
+function info() { $("progressInfo").textContent = seen().length % SETS.length + " of " + SETS.length + " interviews done"; }
+function warn(msg) { $("micWarn").textContent = msg; $("micWarn").classList.remove("hidden"); }
+
+function beep() {
+  try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = 0.15; o.start(); o.stop(c.currentTime + 0.25);
+    setTimeout(() => c.close(), 500); } catch (e) {}
+}
+
+function speak(text, id) {
+  return new Promise(resolve => {
+    if (!window.speechSynthesis) { $("qtext").textContent = text; return setTimeout(resolve, 4000); }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = 0.95;
+    const v = speechSynthesis.getVoices().find(v => /^en[-_]US/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+    if (v) u.voice = v;
+    let finished = false;
+    const end = () => { if (!finished) { finished = true; resolve(); } };
+    u.onend = end; u.onerror = end;
+    setTimeout(end, 4000 + text.length * 90); // safety: some browsers never fire onend
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+}
+
+async function startSet() {
+  $("micWarn").classList.add("hidden");
+  if (!stream) {
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { return warn("The microphone is not available. Allow microphone access in the browser (use Chrome or Edge), then try again."); }
+  }
+  let s = seen(); if (s.length >= SETS.length) s = [];
+  const free = SETS.map((_, i) => i).filter(i => !s.includes(i));
+  const i = free[Math.floor(Math.random() * free.length)];
+  s.push(i); try { localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } catch (e) {}
+  set = SETS[i]; qi = 0; answers = []; runId++;
+  $("startCard").classList.add("hidden"); $("resultCard").classList.add("hidden"); $("runCard").classList.remove("hidden");
+  $("topicLine").textContent = "Topic: " + set.topic;
+  ask(runId);
+}
+
+async function ask(id) {
+  if (id !== runId) return;
+  const q = set.qs[qi];
+  $("status").className = "status"; $("status").textContent = "Question " + (qi + 1) + " of 4: listen";
+  $("qtext").textContent = $("showText").checked ? q : "";
+  $("clock").textContent = ANSWER_SECS; $("barFill").style.transition = "none"; $("barFill").style.width = "0";
+  await speak(q, id);
+  if (id !== runId) return;
+  beep(); record(id, q);
+}
+
+function record(id, q) {
+  const chunks = []; let transcript = "", left = ANSWER_SECS;
+  try { rec = new MediaRecorder(stream); } catch (e) { warn("This browser cannot record audio. Use Chrome or Edge."); return quit(); }
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    if (id !== runId) return;
+    answers.push({ q, url: URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })), transcript: transcript.trim() });
+    qi++;
+    if (qi < set.qs.length) setTimeout(() => ask(id), 1200); else finishSet();
+  };
+  if (SR) {
+    try { sr = new SR(); sr.lang = "en-US"; sr.continuous = true; sr.interimResults = false;
+      sr.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) transcript += e.results[i][0].transcript + " "; };
+      sr.onerror = () => {}; sr.start(); } catch (e) { sr = null; }
+  }
+  rec.start();
+  $("status").className = "status rec"; $("status").textContent = "Question " + (qi + 1) + " of 4: recording, speak now";
+  $("barFill").style.transition = "width 1s linear";
+  tick = setInterval(() => {
+    left--; $("clock").textContent = left; $("barFill").style.width = ((ANSWER_SECS - left) / ANSWER_SECS * 100) + "%";
+    if (left <= 0) stopRecording();
+  }, 1000);
+}
+
+function stopRecording() {
+  clearInterval(tick); tick = null;
+  if (sr) { try { sr.stop(); } catch (e) {} sr = null; }
+  // short wait so the last recognised words arrive before the recorder's onstop runs
+  setTimeout(() => { if (rec && rec.state !== "inactive") rec.stop(); }, 600);
+}
+
+function quit() {
+  runId++; clearInterval(tick); tick = null;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (sr) { try { sr.stop(); } catch (e) {} sr = null; }
+  if (rec && rec.state !== "inactive") rec.stop();
+  $("runCard").classList.add("hidden"); $("startCard").classList.remove("hidden"); info();
+}
+
+function finishSet() {
+  $("runCard").classList.add("hidden"); $("resultCard").classList.remove("hidden");
+  $("results").innerHTML = answers.map((a, i) =>
+    "<div class='res'><b>Q" + (i + 1) + ". " + esc(a.q) + "</b><audio controls src='" + a.url + "'></audio><div class='tr'>" +
+    (a.transcript ? esc(a.transcript) + " <span class='muted'>(" + a.transcript.split(/\s+/).length + " words)</span>" : "<span class='muted'>No transcript (the browser did not recognise speech, or does not support it).</span>") + "</div></div>").join("");
+  info();
+}
+
+function copyForAI() {
+  const body = answers.map((a, i) => "Q" + (i + 1) + ": " + a.q + "\nMy answer (transcript): " + (a.transcript || "[no transcript]")).join("\n\n");
+  const t = "You are a TOEFL iBT (2026 format) speaking rater for the 'Take an Interview' task. Each answer was 45 seconds with no preparation time. The text below is an automatic transcript, so ignore small recognition errors. For each answer, give a score from 0 to 5 on: answers the question directly, develops the idea with a reason and an example, grammar and vocabulary range, and length (a full answer is about 90-110 words). Then list my 3 most repeated problems and give one improved model answer for my weakest question. Use simple English.\n\nTopic: " + set.topic + "\n\n" + body;
+  const btn = $("copyBtn"), ok = () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy for AI feedback", 1500); };
+  const fb = () => { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) { alert("Copy failed."); } ta.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+}
+
+if (!navigator.mediaDevices || !window.MediaRecorder) warn("This browser cannot record audio. Open this page in Chrome or Edge.");
+if (window.speechSynthesis) speechSynthesis.getVoices(); // warm up the voice list
+info();
+</script>
+</body>
+</html>

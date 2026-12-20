@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEFL iBT 2026 — Write an Email / Academic Discussion</title>
+<style>
+  :root { --blue:#1e3a8a; --blue-light:#2563eb; --bg:#f3f4f6; --card:#fff; --text:#1f2937; --text-sec:#6b7280; --border:#e5e7eb; --red:#dc2626; --green:#059669; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  header { background:linear-gradient(135deg,var(--blue),#1e40af); color:#fff; padding:18px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header a { color:#fff; text-decoration:none; font-size:14px; opacity:.85; }
+  header h1 { font-size:20px; flex:1; }
+  .timer { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; background:rgba(255,255,255,.15); padding:6px 14px; border-radius:10px; }
+  .timer.low { background:var(--red); }
+  main { max-width:900px; margin:0 auto; padding:24px 20px 60px; }
+  .card { background:var(--card); border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.1); padding:24px; margin-bottom:20px; }
+  .tabs { display:flex; gap:10px; margin-bottom:20px; }
+  .tab { flex:1; padding:14px; border:2px solid var(--border); border-radius:12px; background:var(--card); font-size:15px; font-weight:600; cursor:pointer; color:var(--text); }
+  .tab.active { border-color:var(--blue-light); background:#e8f0fe; color:var(--blue); }
+  h2 { font-size:18px; margin-bottom:10px; }
+  p, li { line-height:1.6; font-size:15px; }
+  ul { padding-left:22px; margin:8px 0; }
+  .muted { color:var(--text-sec); font-size:13px; }
+  .post { border-left:4px solid var(--border); padding:8px 14px; margin:12px 0; background:#f9fafb; border-radius:0 8px 8px 0; }
+  .post b { display:block; font-size:13px; color:var(--blue); margin-bottom:2px; }
+  .field { display:flex; gap:8px; margin-bottom:8px; font-size:14px; }
+  .field span { color:var(--text-sec); width:64px; }
+  textarea { width:100%; min-height:240px; padding:14px; font:inherit; font-size:15px; line-height:1.6; border:2px solid var(--border); border-radius:10px; resize:vertical; }
+  textarea:focus { outline:none; border-color:var(--blue-light); }
+  textarea:disabled { background:#f9fafb; color:var(--text); }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; flex-wrap:wrap; }
+  button.btn { padding:10px 20px; border:none; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; background:var(--blue-light); color:#fff; }
+  button.btn.sec { background:var(--bg); color:var(--text); border:1px solid var(--border); }
+  button.btn:disabled { opacity:.5; cursor:default; }
+  .count.ok { color:var(--green); font-weight:600; }
+  .hidden { display:none; }
+  .hist-item { border-top:1px solid var(--border); padding:12px 0; }
+  .hist-item pre { white-space:pre-wrap; font:inherit; font-size:14px; background:#f9fafb; padding:10px; border-radius:8px; margin-top:6px; }
+  .note { background:#fef3c7; color:#92400e; padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:16px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">&larr; Hub</a>
+  <h1 id="pageTitle">Writing Practice</h1>
+  <div class="timer" id="timer">--:--</div>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab" id="tab-email" onclick="setMode('email')">Write an Email &middot; 7 min</button>
+    <button class="tab" id="tab-discussion" onclick="setMode('discussion')">Academic Discussion &middot; 10 min</button>
+  </div>
+
+  <div class="note">Timings follow the 2026 format (about 7 and 10 minutes). This page does not score your writing: use "Copy for AI feedback" and paste into an AI assistant.</div>
+
+  <div class="card" id="startCard">
+    <h2 id="introTitle"></h2>
+    <p id="introText"></p>
+    <div class="row">
+      <span class="muted" id="progressInfo"></span>
+      <button class="btn" onclick="start()">Start a new task</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="taskCard">
+    <div id="prompt"></div>
+  </div>
+
+  <div class="card hidden" id="answerCard">
+    <div id="emailFields" class="hidden">
+      <div class="field"><span>To:</span><b id="emailTo"></b></div>
+      <div class="field"><span>Subject:</span><b id="emailSubject"></b></div>
+    </div>
+    <textarea id="answer" spellcheck="false" placeholder="Type your answer here. Spell check is off, as in the real test."></textarea>
+    <div class="row">
+      <span class="count" id="count">0 words</span>
+      <span>
+        <button class="btn sec hidden" id="copyBtn" onclick="copyForAI()">Copy for AI feedback</button>
+        <button class="btn sec hidden" id="nextBtn" onclick="start()">Next task</button>
+        <button class="btn" id="submitBtn" onclick="finish()">Submit</button>
+      </span>
+    </div>
+    <p class="muted hidden" id="doneMsg" style="margin-top:10px"></p>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <h2 style="margin:0">My saved answers</h2>
+      <button class="btn sec" onclick="toggleHistory()">Show / hide</button>
+    </div>
+    <div id="history" class="hidden"></div>
+  </div>
+</main>
+
+<script>
+// ---------- Prompts (original practice content, not ETS items) ----------
+const EMAILS = [
+  { to:"Professor Adams", subject:"Missed laboratory session", situation:"You missed a required laboratory session in your chemistry course because you were ill.", points:["Explain why you missed the session","Ask how you can make up the work","Suggest two times when you are free"] },
+  { to:"University Library", subject:"Lost library book", situation:"You borrowed a book from the university library and cannot find it. It is due next week.", points:["Describe the book and when you borrowed it","Explain what happened","Ask what you should do next"] },
+  { to:"Dr. Chen", subject:"Request for a recommendation letter", situation:"You are applying to a graduate program and need a recommendation letter from a professor who taught you last year.", points:["Remind the professor who you are","Explain what you are applying for","Say when the letter is due and what you can send to help"] },
+  { to:"Housing Office", subject:"Problem in my dormitory room", situation:"The heating in your dormitory room has not worked for three days.", points:["Describe the problem","Explain how it affects you","Request a specific solution"] },
+  { to:"Maria (classmate)", subject:"Group presentation next week", situation:"You and a classmate must give a group presentation next week, and you have not started yet.", points:["Suggest a time and place to meet","Propose how to divide the work","Ask for her opinion on the topic"] },
+  { to:"Student Services", subject:"Change of course", situation:"You registered for a course, but the class time is the same as your part-time job.", points:["Explain the problem with your schedule","Ask to move to another section","Ask about any deadline or fee"] },
+  { to:"Professor Lee", subject:"Question about my grade", situation:"You received a lower grade than you expected on a research report.", points:["Say politely that you were surprised","Ask for feedback on specific parts","Request a meeting during office hours"] },
+  { to:"Career Center", subject:"Help with my CV", situation:"You want to apply for a summer internship and need help improving your CV.", points:["Describe the internship you want","Explain what help you need","Ask how to book an appointment"] },
+  { to:"Conference Organizer", subject:"Student volunteer position", situation:"Your university will host a science conference, and the organizers are looking for student volunteers.", points:["Express your interest","Describe your relevant experience","Ask about the hours and duties"] },
+  { to:"Mr. Brown (landlord)", subject:"Moving out early", situation:"You rent an apartment near campus, but you need to move out one month before your contract ends.", points:["Explain why you must leave early","Offer a solution, such as finding a new tenant","Ask about your deposit"] },
+  { to:"Professor Novak", subject:"Extension for my assignment", situation:"You cannot finish an essay on time because you have three exams in the same week.", points:["Explain your situation","Request a specific new deadline","Describe what you have completed so far"] },
+  { to:"IT Help Desk", subject:"Cannot access the course website", situation:"You cannot log in to the online course website, and a quiz closes tomorrow.", points:["Describe what happens when you try to log in","Say what you have already tried","Explain why it is urgent"] },
+  { to:"Sam (friend)", subject:"Visiting your city", situation:"A friend who studies at another university invited you to visit next month.", points:["Thank your friend for the invitation","Suggest dates for the visit","Ask what you should bring or plan"] },
+  { to:"Research Lab Manager", subject:"Research assistant position", situation:"A laboratory at your university advertised a part-time research assistant position.", points:["Say where you saw the position","Describe your laboratory skills","Ask about the next step"] },
+  { to:"Bookstore Manager", subject:"Wrong textbook delivered", situation:"You ordered a textbook online from the campus bookstore, but they sent the wrong edition.", points:["Give the order details","Explain the mistake","Say whether you want an exchange or a refund"] },
+  { to:"Professor Kim", subject:"Joining your course late", situation:"The semester started two weeks ago, and you want to join a course that is already full.", points:["Explain why you want to take the course","Explain why you are joining late","Ask how you can catch up"] }
+];
+
+const DISCUSSIONS = [
+  { course:"public health", q:"Governments have limited money for health. Should they spend more on preventing disease, for example through vaccination and education, or on treating people who are already sick? Why?", a:["Sara","I think prevention is the better choice. It costs less to stop a disease than to treat it, and healthy people can work and study."],
+    b:["Omar","I disagree. People who are sick today cannot wait. Hospitals and medicines save lives right now, so treatment must come first."] },
+  { course:"education", q:"Some universities now offer many courses fully online. Do you think online courses are as effective as courses taught in a classroom? Why or why not?", a:["Lena","Online courses are just as good. Students can watch lectures again and study at the best time for them."], b:["David","I learn less online. In a classroom I can ask questions and discuss ideas with other students immediately."] },
+  { course:"business", q:"More companies let employees work from home. Is this change good for companies in the long term? Explain your view.", a:["Priya","Yes. Companies save money on offices, and workers are happier, so they stay longer."], b:["Tom","I am not sure. New ideas often come from people talking face to face, and that is harder at home."] },
+  { course:"environmental science", q:"To reduce pollution, some cities charge drivers a fee to enter the city centre. Is this a good policy? Why or why not?", a:["Yuki","It is a good idea. Fewer cars means cleaner air, and the money can pay for buses and trains."], b:["Carlos","It is unfair to people with low incomes who must drive to work. Better public transport should come first."] },
+  { course:"sociology", q:"Social media is now a main source of news for many young people. Is this a positive or a negative development? Why?", a:["Hana","It is positive. News reaches people faster, and anyone can share what is happening around them."], b:["Ben","It is negative. False stories spread quickly, and many people only see opinions they already agree with."] },
+  { course:"science policy", q:"Should governments pay for basic research that has no clear practical use, such as studying distant galaxies? Why or why not?", a:["Aisha","Yes. Many useful inventions came from research that seemed useless at first."], b:["Jack","Public money is limited. It should go to research that solves clear problems, such as disease or clean energy."] },
+  { course:"education", q:"Some schools have stopped giving homework to young children. Do you agree with this decision? Explain.", a:["Mei","I agree. Children need time to play and rest, and homework causes stress in families."], b:["Lucas","I disagree. A little homework teaches responsibility and helps children remember what they learned."] },
+  { course:"pharmacy practice", q:"In some countries, pharmacists can prescribe medicines for common conditions without a doctor. Should more countries allow this? Why or why not?", a:["Nora","Yes. Pharmacists are trained in medicines, and this would reduce waiting times at clinics."], b:["Paul","I worry about safety. A pharmacist cannot examine the patient or see the full medical history."] },
+  { course:"economics", q:"Should university education be free for all students, paid for by taxes? Why or why not?", a:["Elif","Yes. Education helps the whole country, and no talented student should be stopped by money."], b:["Ryan","No. Free university is very expensive, and people who do not attend would still have to pay for it."] },
+  { course:"technology and society", q:"Artificial intelligence tools can now write essays and solve problems. Should universities allow students to use these tools in their coursework? Explain.", a:["Dina","They should. Students will use these tools at work, so they need to learn to use them well."], b:["Mark","They should not. If a tool does the thinking, students do not build their own skills."] },
+  { course:"urban planning", q:"Cities are growing fast. Is it better to build taller buildings in the centre or to expand the city outward? Why?", a:["Fatima","Taller buildings are better. People live close to work, and the city uses less land."], b:["Erik","Expanding outward gives families more space and green areas, which improves quality of life."] },
+  { course:"psychology", q:"Some people believe that competition makes students work harder. Others think cooperation leads to better learning. Which view do you support, and why?", a:["Jin","Competition. When students compare results, they push themselves to improve."], b:["Rosa","Cooperation. Explaining ideas to others is one of the best ways to learn."] },
+  { course:"biology", q:"Scientists can now edit the genes of plants to make crops that resist disease. Should farmers be encouraged to grow these crops? Why or why not?", a:["Ali","Yes. These crops need fewer chemicals and can feed more people."], b:["Greta","We should be careful. We do not fully know the long-term effects on nature."] },
+  { course:"media studies", q:"Should advertising aimed at young children be banned? Explain your opinion.", a:["Chloe","Yes. Young children cannot tell the difference between advertising and information."], b:["Hassan","A ban goes too far. Parents, not governments, should decide what their children watch."] },
+  { course:"health sciences", q:"Many people now use wearable devices that track their steps, sleep and heart rate. Do these devices really improve people's health? Why or why not?", a:["Ivy","They do. Seeing the numbers every day motivates people to move more."], b:["Karim","Not really. Most people stop using them after a few months, and the data can cause worry."] }
+];
+
+// ---------- State ----------
+const MODES = {
+  email:      { title:"Write an Email", secs:7*60,  min:0,   key:"toefl_email_seen", intro:"You will read a situation and write an email. Cover all three points. Use a greeting, clear paragraphs and a polite close. You have 7 minutes." },
+  discussion: { title:"Write for an Academic Discussion", secs:10*60, min:100, key:"toefl_disc_seen", intro:"You will read a professor's question and two students' posts. Write your own post that gives and supports your opinion. Write at least 100 words. You have 10 minutes." }
+};
+const HIST_KEY = "toefl_writing_history";
+let mode = "email", current = null, timerId = null, left = 0, done = false;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const words = s => (s.trim().match(/\S+/g) || []).length;
+
+function setMode(m) {
+  if (timerId && !done && !confirm("Leave this task? Your answer will not be saved.")) return;
+  stopTimer(); mode = m; current = null; done = false;
+  location.hash = m;
+  ["email","discussion"].forEach(x => $("tab-"+x).classList.toggle("active", x === m));
+  $("pageTitle").textContent = MODES[m].title;
+  $("introTitle").textContent = MODES[m].title;
+  $("introText").textContent = MODES[m].intro;
+  $("startCard").classList.remove("hidden");
+  $("taskCard").classList.add("hidden"); $("answerCard").classList.add("hidden");
+  showTime(MODES[m].secs);
+  const pool = m === "email" ? EMAILS : DISCUSSIONS;
+  $("progressInfo").textContent = load(MODES[m].key, []).length % pool.length + " of " + pool.length + " tasks done";
+}
+
+function pick() {
+  const pool = mode === "email" ? EMAILS : DISCUSSIONS;
+  let seen = load(MODES[mode].key, []);
+  if (seen.length >= pool.length) seen = [];
+  const free = pool.map((_, i) => i).filter(i => !seen.includes(i));
+  const i = free[Math.floor(Math.random() * free.length)];
+  seen.push(i); save(MODES[mode].key, seen);
+  return pool[i];
+}
+
+function start() {
+  stopTimer(); done = false; current = pick();
+  if (mode === "email") {
+    $("prompt").innerHTML = "<h2>Situation</h2><p>" + esc(current.situation) + "</p><p style='margin-top:10px'>Write an email to <b>" + esc(current.to) + "</b>. In your email, do the following:</p><ul>" + current.points.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul>";
+    $("emailTo").textContent = current.to; $("emailSubject").textContent = current.subject;
+  } else {
+    $("prompt").innerHTML = "<p class='muted'>Your professor is teaching a class on " + esc(current.course) + ". Write a post responding to the professor's question.</p><div class='post'><b>Professor</b>" + esc(current.q) + "</div><div class='post'><b>" + esc(current.a[0]) + "</b>" + esc(current.a[1]) + "</div><div class='post'><b>" + esc(current.b[0]) + "</b>" + esc(current.b[1]) + "</div>";
+  }
+  $("emailFields").classList.toggle("hidden", mode !== "email");
+  $("startCard").classList.add("hidden");
+  $("taskCard").classList.remove("hidden"); $("answerCard").classList.remove("hidden");
+  $("answer").value = ""; $("answer").disabled = false; $("answer").focus();
+  ["copyBtn","nextBtn","doneMsg"].forEach(id => $(id).classList.add("hidden"));
+  $("submitBtn").classList.remove("hidden");
+  updateCount();
+  left = MODES[mode].secs; showTime(left);
+  timerId = setInterval(() => { left--; showTime(left); if (left <= 0) finish(true); }, 1000);
+}
+
+function showTime(s) {
+  s = Math.max(0, s);
+  $("timer").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  $("timer").classList.toggle("low", s > 0 && s <= 60);
+}
+function stopTimer() { clearInterval(timerId); timerId = null; }
+
+function updateCount() {
+  const n = words($("answer").value), min = MODES[mode].min;
+  $("count").textContent = n + " words" + (min ? " (aim for " + min + "+)" : "");
+  $("count").classList.toggle("ok", min > 0 && n >= min);
+}
+
+function promptText() {
+  return mode === "email"
+    ? "Situation: " + current.situation + "\nWrite an email to " + current.to + ". Points to cover:\n- " + current.points.join("\n- ")
+    : "Professor (" + current.course + "): " + current.q + "\n" + current.a[0] + ": " + current.a[1] + "\n" + current.b[0] + ": " + current.b[1];
+}
+
+function finish(timeUp) {
+  if (done || !current) return;
+  done = true; stopTimer();
+  const text = $("answer").value.trim(), used = MODES[mode].secs - Math.max(0, left);
+  $("answer").disabled = true;
+  $("submitBtn").classList.add("hidden");
+  ["copyBtn","nextBtn","doneMsg"].forEach(id => $(id).classList.remove("hidden"));
+  $("doneMsg").textContent = (timeUp ? "Time is up. " : "") + "Saved: " + words(text) + " words in " + Math.floor(used / 60) + " min " + (used % 60) + " s. Now check it: did you cover every point? Then get AI feedback.";
+  if (text) {
+    const h = load(HIST_KEY, []);
+    h.unshift({ date: new Date().toISOString().slice(0, 16).replace("T", " "), mode, prompt: promptText(), text, words: words(text), secs: used });
+    save(HIST_KEY, h.slice(0, 60));
+    renderHistory();
+  }
+}
+
+// Criteria written in our own words; they follow the public ETS 2026 scoring guides.
+function feedbackRequest(m, prompt, text) {
+  const crit = m === "email"
+    ? "1) covers every point in the task, 2) gives enough detail for each point, 3) polite and suitable tone for the reader, with greeting and close, 4) clear organisation, 5) grammar, vocabulary and spelling."
+    : "1) gives a clear opinion that answers the professor's question, 2) supports it with reasons and an example, 3) adds something new to the two students' posts, 4) clear organisation and linking, 5) grammar, vocabulary and spelling.";
+  return "You are a TOEFL iBT (2026 format) writing rater. Task type: " + MODES[m].title + ". Score my answer from 0 to 5, like the official scoring guide, on these points: " + crit + "\nThen: (a) give one overall score, (b) list my 3 most important mistakes with corrections, (c) rewrite my weakest sentence, (d) say what to do to reach the next score level. Use simple English.\n\n--- TASK ---\n" + prompt + "\n\n--- MY ANSWER (" + words(text) + " words) ---\n" + text;
+}
+
+function copyText(t, btn) {
+  const ok = () => { const o = btn.textContent; btn.textContent = "Copied"; setTimeout(() => btn.textContent = o, 1500); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, () => fallbackCopy(t, ok));
+  else fallbackCopy(t, ok);
+}
+function fallbackCopy(t, ok) {
+  const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); ok(); } catch (e) { alert("Copy failed. Select the text and copy it by hand."); }
+  ta.remove();
+}
+function copyForAI() { copyText(feedbackRequest(mode, promptText(), $("answer").value.trim()), $("copyBtn")); }
+
+function toggleHistory() { $("history").classList.toggle("hidden"); renderHistory(); }
+function renderHistory() {
+  const h = load(HIST_KEY, []);
+  $("history").innerHTML = h.length ? h.map((x, i) =>
+    "<div class='hist-item'><b>" + esc(MODES[x.mode].title) + "</b> <span class='muted'>" + esc(x.date) + " &middot; " + x.words + " words &middot; " + Math.floor(x.secs / 60) + " min " + (x.secs % 60) + " s</span> <button class='btn sec' style='padding:4px 10px;font-size:12px' onclick='copyHist(" + i + ",this)'>Copy for AI feedback</button><pre>" + esc(x.text) + "</pre></div>").join("")
+    : "<p class='muted' style='margin-top:10px'>No saved answers yet.</p>";
+}
+function copyHist(i, btn) { const x = load(HIST_KEY, [])[i]; copyText(feedbackRequest(x.mode, x.prompt, x.text), btn); }
+
+$("answer").addEventListener("input", updateCount);
+window.addEventListener("beforeunload", e => { if (timerId && !done) { e.preventDefault(); e.returnValue = ""; } });
+const hashMode = () => location.hash === "#discussion" ? "discussion" : "email";
+window.addEventListener("hashchange", () => { if (hashMode() !== mode) setMode(hashMode()); });
+setMode(hashMode());
+</script>
+</body>
+</html>

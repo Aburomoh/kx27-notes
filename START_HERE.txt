@@ -1,0 +1,40 @@
+TOEFL iBT 2026 Practice Hub
+=======================================
+
+HOW TO START
+1. Keep this whole folder on your PC (for example in Documents).
+2. Double-click "index.html". It opens in your browser.
+   Use Google Chrome or Microsoft Edge. The speaking pages need one of them.
+3. The first time you use a speaking page, the browser asks to use the
+   microphone. Click "Allow".
+
+WHAT IS INSIDE
+- Complete the Words     270 passages (20 new HARD ones: choose the "Hard" filter)
+- Build a Sentence       426 questions, 6-minute timer
+- Listen and Repeat      252 sentences in 36 scenarios
+- Listen and Answer      10 conversations and talks
+- Write an Email         16 tasks, 7-minute timer            (new)
+- Academic Discussion    15 tasks, 10-minute timer           (new)
+- Take an Interview      14 interviews, 4 questions each     (new)
+
+GOOD TO KNOW
+- It works without internet, except speech-to-text. For that, Chrome or Edge
+  sends your voice to Google or Microsoft to turn it into text.
+- Your progress and saved answers stay in the browser on this PC. If you clear
+  the browser data, they are deleted.
+- Scores in this app are practice estimates, NOT real TOEFL scores. To know
+  your real level, use the official practice tests on ets.org (TestReady).
+- For writing and interview answers, click "Copy for AI feedback" and paste
+  into an AI assistant. It asks for a score and your main mistakes.
+
+DAILY ROUTINE (20-30 minutes, next to the 3-week plan)
+- 3-5 Complete the Words passages
+- 1 round of Build a Sentence
+- 1-2 Listen and Repeat scenarios
+- Week 2 onward: 1 email, 1 discussion post and 1 interview every day
+
+CREDITS
+Original app: "TOEFL iBT Practice Hub" by hkcc375 on GitHub, shared for
+personal practice. The three new pages, the hard passages and the score
+labels were added in December 2026. Personal use only.
+The practice questions are not real ETS test questions.
